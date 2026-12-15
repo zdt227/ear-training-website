@@ -24,6 +24,9 @@ function App() {
   // Keep track of whether the user has clicked the play button or not
   const [hasBeenPlayed, setHasBeenPlayed] = useState(false);
 
+  // Keep track of whether the game has started or not
+  const [gameHasStarted, setGameHasStarted] = useState(false);
+
   // Function used to generate a list of all valid notes in a certain range
   //
   // @param min - The lowest note value
@@ -121,10 +124,13 @@ function App() {
 
   // Function used to create the individual note buttons
   //
+  // @param min - The lowest note value
+  // @param max - The highest note value
+  //
   // @return - Returns an array of React Nodes
-  function buttonFactory(): Array<ReactNode> {
+  function buttonFactory(min: number, max: number): Array<ReactNode> {
     // Populate the list of valid notes
-    generateValidNotes(3,6)
+    generateValidNotes(min,max)
 
     let elements = [];
     for (let note of valid_notes) {
@@ -159,6 +165,35 @@ function App() {
   }
 
   return (
+    !gameHasStarted ?
+    ////////////////// BEFORE START OF GAME \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+    <div>
+      <h1>
+        Hello
+      </h1>
+      <Button
+        variant="contained"
+        disabled={hasBeenPlayed}
+        style={{
+          background: "black",
+          height: "50px",
+          aspectRatio: "square",
+          marginTop: "20px",
+          width: "100%",
+        }}
+        onClick={() => {
+          setGameHasStarted(true);
+        }}
+      >
+        Start Game
+      </Button>
+    </div>
+
+    ////////////////// BEFORE START OF GAME \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+    :
+    ////////////////// AFTER START OF GAME \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
     <div>
       {/* Create multiple buttons for each of the notes */}
       <Grid
@@ -166,7 +201,7 @@ function App() {
         spacing={1}
         columns={{ xs: 4, sm: 8, md: 12 }}
       >
-        {buttonFactory()}
+        {buttonFactory(3, 6)}
       </Grid>
       <Button
         variant="contained"
@@ -187,8 +222,26 @@ function App() {
       >
         Play Note
       </Button>
+      <Button
+        variant="contained"
+        disabled={hasBeenPlayed}
+        style={{
+          background: "red",
+          height: "50px",
+          aspectRatio: "square",
+          marginTop: "20px",
+          width: "100%",
+        }}
+        onClick={() => {
+          setGameHasStarted(false);
+        }}
+      >
+        End Game
+      </Button>
       <h1>{currentScore}</h1>
     </div>
+
+    ////////////////// AFTER START OF GAME \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
   )
 }
 
