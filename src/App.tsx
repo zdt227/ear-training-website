@@ -1,18 +1,33 @@
-// import { useState } from 'react';
-import { useEffect } from 'react';
+import { useState } from 'react';
+// import { useEffect } from 'react';
+
 import './App.css';
 import * as Tone from 'tone'; // Library Used to play a tone to the user
 
 // UI modules
 import {
-  Button
+  Button,
+  Grid
 } from '@mui/material';
+import type { ReactNode } from 'react';
 
 function App() {
   // List of all notes that can be played
   let valid_notes: string[] = [];
 
+  // Keep track of what the most recently clicked note was
+  const [currentNote, setCurrentNote] = useState("");
+
+  // Keep track of the user's score
+  const [currentScore, setScore] = useState(0);
+
+  // Keep track of whether the user has clicked the play button or not
+  const [hasBeenPlayed, setHasBeenPlayed] = useState(false);
+
   // Function used to generate a list of all valid notes in a certain range
+  //
+  // @param min - The lowest note value
+  // @param max - The highest note value
   function generateValidNotes(min: number, max:number) {
     if (!Number.isInteger(min) || !Number.isInteger(max)) {
       console.error("Invalid range");
@@ -89,6 +104,11 @@ function App() {
   }
 
   // Helper function used to select a random index from a list
+  //
+  // @param list - The array we want to select a random element from
+  // @return string | null
+  //    - Returns a string if a non-empty array was passed in
+  //    - Returns null if no elements exist in list
   function selectRandom(list: Array<string>): string | null {
     // Output an error if the list is empty
     if(list.length === 0) {
@@ -100,23 +120,39 @@ function App() {
   }
 
   // Function used to create the individual note buttons
-  function buttonFactory() {
+  //
+  // @return - Returns an array of React Nodes
+  function buttonFactory(): Array<ReactNode> {
+    // Populate the list of valid notes
     generateValidNotes(3,6)
 
     let elements = [];
     for (let note of valid_notes) {
       elements.push(
-        <Button
-          variant="contained"
-          style={{
-            background: "red",
-            height: "50px",
-            aspectRatio: "square",
-          }}
-          onClick={() => { playNote(note, 1)}}
-        >
-          {note}
-        </Button>
+        <Grid>
+          <Button
+            variant="contained"
+            style={{
+              background: `rgb(${Math.random() * 256},${Math.random() * 256},${Math.random() * 256})`,
+              height: "50px",
+              aspectRatio: "square",
+            }}
+            disabled={!hasBeenPlayed}
+            onClick={() => {
+              playNote(note, 1);
+              if (note === currentNote) {
+                console.log("Correct!");
+                setScore(currentScore + 100);
+              }
+              else {
+                console.log("Incorrect. Actual note: " + currentNote);
+              }
+              setHasBeenPlayed(false);
+            }}
+          >
+            {note}
+          </Button>
+        </Grid>
       );
     }
     return elements;
@@ -125,23 +161,33 @@ function App() {
   return (
     <div>
       {/* Create multiple buttons for each of the notes */}
-      <div>
+      <Grid
+        container
+        spacing={1}
+        columns={{ xs: 4, sm: 8, md: 12 }}
+      >
         {buttonFactory()}
-      </div>
+      </Grid>
       <Button
         variant="contained"
+        disabled={hasBeenPlayed}
         style={{
-          background: "red",
+          background: "black",
           height: "50px",
           aspectRatio: "square",
+          marginTop: "20px",
+          width: "100%",
         }}
         onClick={() => {
           let note = selectRandom(valid_notes);
           if (note !== null) { playNote(note, 1); }
+          if(note !== null) { setCurrentNote(note); }
+          setHasBeenPlayed(true);
         }}
       >
         Play Note
       </Button>
+      <h1>{currentScore}</h1>
     </div>
   )
 }
