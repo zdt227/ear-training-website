@@ -134,14 +134,21 @@ function App() {
 
     let elements = [];
     for (let note of valid_notes) {
+      // Make a note have a black background if it's sharp
+      let backgroundColor = note.includes("#") ? "black" : "white";
+      let fontColor = note.includes("#") ? "white" : "black";
       elements.push(
-        <Grid>
+        <Grid size={1}>
           <Button
-            variant="contained"
+            variant="outlined"
             style={{
-              background: `rgb(${Math.random() * 256},${Math.random() * 256},${Math.random() * 256})`,
-              height: "50px",
+              background: backgroundColor,
+              color: fontColor,
+              borderColor: fontColor,
+              height: "100px",
               aspectRatio: "square",
+              fontSize: "25px",
+              fontFamily: "Arial, Helvetica, sans-serif",
             }}
             disabled={!hasBeenPlayed}
             onClick={() => {
@@ -169,9 +176,11 @@ function App() {
     ////////////////// BEFORE START OF GAME \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
 
     <div>
-      <h1>
-        Hello
-      </h1>
+      <div className="topOfPage">
+        <h1>
+          Hello. Welcome to my ear training website. Click on one of the buttons below to start playing a game.
+        </h1>
+      </div>
       <Button
         variant="contained"
         disabled={hasBeenPlayed}
@@ -186,7 +195,7 @@ function App() {
           setGameHasStarted(true);
         }}
       >
-        Start Game
+        Guess The Note
       </Button>
     </div>
 
@@ -199,7 +208,7 @@ function App() {
       <Grid
         container
         spacing={1}
-        columns={{ xs: 4, sm: 8, md: 12 }}
+        columns={12}
       >
         {buttonFactory(3, 6)}
       </Grid>
@@ -238,7 +247,7 @@ function App() {
       >
         End Game
       </Button>
-      <h1>{currentScore}</h1>
+      {/* <h1>{currentScore}</h1> */}
     </div>
 
     ////////////////// AFTER START OF GAME \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
