@@ -1,5 +1,5 @@
 import { useState } from 'react';
-// import { useEffect } from 'react';
+import { useEffect } from 'react';
 
 import './App.css';
 import * as Tone from 'tone'; // Library Used to play a tone to the user
@@ -7,7 +7,10 @@ import * as Tone from 'tone'; // Library Used to play a tone to the user
 // UI modules
 import {
   Button,
-  Grid
+  Grid,
+  Modal,
+  Box,
+  Typography
 } from '@mui/material';
 import type { ReactNode } from 'react';
 
@@ -15,17 +18,23 @@ function App() {
   // List of all notes that can be played
   let valid_notes: string[] = [];
 
-  // Keep track of what the most recently clicked note was
-  const [currentNote, setCurrentNote] = useState("");
+  // Keep track of what note was most recently clicked by the user
+  const [userNote, setUserNote] = useState("");
+
+  // Keep track of what the correct note currently is
+  const [correctNote, setCorrectNote] = useState("");
 
   // Keep track of the user's score
-  const [currentScore, setScore] = useState(0);
+  const [score, setScore] = useState(0);
 
   // Keep track of whether the user has clicked the play button or not
   const [hasBeenPlayed, setHasBeenPlayed] = useState(false);
 
   // Keep track of whether the game has started or not
   const [gameHasStarted, setGameHasStarted] = useState(false);
+
+  // Keep track of whether the game modal should be displayed
+  const [showModal, setModalState] = useState(false);
 
   // Function used to generate a list of all valid notes in a certain range
   //
@@ -146,21 +155,22 @@ function App() {
               color: fontColor,
               borderColor: fontColor,
               height: "100px",
-              aspectRatio: "square",
+              width: "100px",
               fontSize: "25px",
               fontFamily: "Arial, Helvetica, sans-serif",
+              borderRadius: "10px"
             }}
             disabled={!hasBeenPlayed}
             onClick={() => {
               playNote(note, 1);
-              if (note === currentNote) {
-                console.log("Correct!");
-                setScore(currentScore + 100);
-              }
-              else {
-                console.log("Incorrect. Actual note: " + currentNote);
-              }
-              setHasBeenPlayed(false);
+              setUserNote(note);
+              if(note === correctNote) { setScore(score + 100); }
+              setModalState(true);
+              // If the user doesn't close the modal on their own do so automatically after 1 second.
+              setTimeout(() => {
+                setHasBeenPlayed(false);
+                setModalState(false);
+              }, 5000);
             }}
           >
             {note}
@@ -210,7 +220,7 @@ function App() {
         spacing={1}
         columns={12}
       >
-        {buttonFactory(3, 6)}
+        {buttonFactory(3, 5)}
       </Grid>
       <Button
         variant="contained"
@@ -225,7 +235,7 @@ function App() {
         onClick={() => {
           let note = selectRandom(valid_notes);
           if (note !== null) { playNote(note, 1); }
-          if(note !== null) { setCurrentNote(note); }
+          if(note !== null) { setCorrectNote(note); }
           setHasBeenPlayed(true);
         }}
       >
@@ -247,7 +257,39 @@ function App() {
       >
         End Game
       </Button>
-      {/* <h1>{currentScore}</h1> */}
+      <Modal
+        open={showModal}
+        style={{
+          position: 'absolute',
+          top: '50%',
+          left: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: 400,
+        }}
+        onClick={() => {
+          setHasBeenPlayed(false);
+          setModalState(false);
+        }}
+      >
+        <Box
+          sx={{
+            bgcolor: "red",
+            height: "100%",
+            width: "100%",
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            borderColor: "black",
+            border: 2,
+          }}
+        >
+          <Typography>
+            Note Played: {userNote} <br />
+            Correct Note: {correctNote} <br />
+            Current Score: {score}
+          </Typography>
+        </Box>
+      </Modal>
     </div>
 
     ////////////////// AFTER START OF GAME \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\

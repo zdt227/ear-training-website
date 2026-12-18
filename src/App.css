@@ -1,6 +1,7 @@
 body {
-  background: white;
+  background: gray;
   font-family:'Times New Roman', Times, serif;
+  height: 100%;
 }
 
 h1 {
